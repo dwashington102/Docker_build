@@ -1,0 +1,10 @@
+Steps to start container and enable SSH
+1) Build container using the Dockerfile_systemd
+2) Start the container using:
+podman run -d -p 2222:22 {image}
+- where 2222 is the host port being bound the container port of 22
+
+SSH connection to the container is available:
+ssh testdev@localhost -p 2222
+
+
