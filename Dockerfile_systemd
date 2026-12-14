@@ -1,17 +1,17 @@
 # Installation of Image
-FROM fedora
+FROM registry.fedoraproject.org/fedora
 MAINTAINER http://fedoraproject.org/wiki/Cloud
 
 # Update the OS and packages
-RUN dnf update  -y
+RUN dnf update --assumeyes
 RUN dnf clean all
 
 # Install usual OS packages
-RUN dnf install  -y ncurses bash mlocate python3-pip vim systemd hostname openssh-server fzf ripgrep
-RUN dnf install /usr/bin/ps /usr/bin/ip
+RUN dnf install rsync ncurses bash mlocate plocate python3-pip vim systemd hostname openssh-server fzf ripgrep --assumeyes --skip-unavailable
+RUN dnf install /usr/bin/ps /usr/bin/ip --assumeyes --skip-unavailable
 
-# Install package required to set the container to user locate time
-RUN dnf install  -y tzdata
+# Install package required to set the container to user local time
+RUN dnf install tzdata --assumeyes --skip-unavailable
 
 # Create Directories
 RUN mkdir -p /data
@@ -22,14 +22,16 @@ ENV TZ America/Chicago
 # Add local RPMs to the container
 # ADD actionsite.afxm /etc/opt/BESClient
 # ADD BESAgent-10.0.8.37-rhe6.x86_64.rpm /tmp
-ADD hostname /etc
+# ADD hostname /etc
 ADD hosts    /etc
 
 # Run 
 RUN updatedb
 RUN systemctl enable sshd.service
+EXPOSE 22
 # RUN hostnamectl set-hostname aaa-p1-docker-test-vm
 
 # ENTRYPOINT [ "/usr/bin/bash" ]
 # WORKDIR /tmp
-CMD [ "/sbin/init" ]
+# Fedora 41 /usr/sbin/init  Fedora 45 /sbin/init
+CMD [ "/usr/sbin/init" ]
